@@ -223,11 +223,20 @@ class SlideshowApp(ctk.CTk):
         # Calculate new size
         new_size = (max(1, int(img_w * scale)), max(1, int(img_h * scale)))
         
-        # Resize using PIL
-        img_resized = img.resize(new_size, Image.Resampling.LANCZOS)
-        
-        # Use CTkImage for proper HighDPI scaling
-        self.tk_img = CTkImage(light_image=img_resized, dark_image=img_resized, size=new_size)
+        try:
+            # Resize using PIL
+            img_resized = img.resize(new_size, Image.Resampling.LANCZOS)
+            
+            # Use CTkImage for proper HighDPI scaling
+            self.tk_img = CTkImage(light_image=img_resized, dark_image=img_resized, size=new_size)
+        except MemoryError:
+            self.status_label.configure(text="Error: Image too large to display.", text_color="red")
+            # Fallback to a small version if possible, or just don't update the image
+            self.tk_img = None
+            return
+        except Exception as e:
+            self.status_label.configure(text=f"Error loading image: {e}", text_color="red")
+            return
         
         self.image_label.configure(image=self.tk_img)
         
