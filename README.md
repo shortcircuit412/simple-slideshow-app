@@ -4,9 +4,12 @@ A modern, cross-platform desktop slideshow viewer built with Python and `customt
 
 ## Features
 - **Dynamic Resizing:** Images automatically scale to fit the window while maintaining their aspect ratio.
-- **Auto Play:** Playback with customizable intervals.
-- **Navigation:** Use arrow keys or on-screen buttons.
+- **Auto Play:** Playback with a customizable interval (1-120 seconds).
+- **Metadata Display:** View camera details like model, aperture, focal length, and ISO directly in the sidebar.
+- **Window Persistence:** Automatically saves and restores your preferred window size.
+- **Navigation:** Use arrow keys or on-screen buttons for smooth browsing.
 - **Settings:** Easily select folders and adjust preferences.
+- **HighDPI Support:** Optimized for high-resolution displays.
 
 ## Installation
 1. Clone the repository:
@@ -28,4 +31,4 @@ A modern, cross-platform desktop slideshow viewer built with Python and `customt
 - [Pillow](https://github.com/ImageMagick/ImageMagick)
 
 ## Development
-Developed with the assistance of Bionic and Gemma 4 12B QAT.
+Developed with the assistance of Bionic and Gemma 4 12B QAT (Source).
