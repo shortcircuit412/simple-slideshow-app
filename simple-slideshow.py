@@ -18,12 +18,13 @@ class SlideshowApp(ctk.CTk):
         super().__init__()
 
         self.title("Modern Slideshow Viewer")
-        self.geometry("1000x700")
+        config = self.load_config()
+        self.current_folder = config.get("last_folder", "")
+        self.geometry(config.get("geometry", "1000x700"))
 
         # State variables
         self.image_list = []
         self.counter = 0
-        self.current_folder = self.load_config()
         self.is_slideshow_active = False
         self.delay_ms = 3000
 
@@ -63,14 +64,14 @@ class SlideshowApp(ctk.CTk):
         self.slideshow_switch.grid(row=7, column=0, padx=20, pady=5)
         # The switch is off by default, so no need for .set()
 
-        self.delay_label = ctk.CTkLabel(self.sidebar, text="Interval (ms):", font=ctk.CTkFont(size=14))
+        self.delay_label = ctk.CTkLabel(self.sidebar, text="Interval (s):", font=ctk.CTkFont(size=14))
         self.delay_label.grid(row=8, column=0, padx=20, pady=(10, 0))
 
-        self.delay_slider = ctk.CTkSlider(self.sidebar, from_=500, to=10000, number_of_steps=20, command=self.update_delay)
-        self.delay_slider.set(3000)
+        self.delay_slider = ctk.CTkSlider(self.sidebar, from_=1, to=120, number_of_steps=120, command=self.update_delay)
+        self.delay_slider.set(30)
         self.delay_slider.grid(row=9, column=0, padx=20, pady=10)
 
-        self.delay_value_label = ctk.CTkLabel(self.sidebar, text="3000 ms", font=ctk.CTkFont(size=12))
+        self.delay_value_label = ctk.CTkLabel(self.sidebar, text="30 s", font=ctk.CTkFont(size=12))
         self.delay_value_label.grid(row=10, column=0, padx=20, pady=(0, 10))
 
         # --- Main Content Area ---
@@ -103,6 +104,7 @@ class SlideshowApp(ctk.CTk):
 
         # Initial Load
         self.load_images_from_folder()
+        self.protocol("WM_DELETE_WINDOW", self.on_close)
 
     def toggle_slideshow(self):
         self.is_slideshow_active = self.slideshow_switch.get()
@@ -112,8 +114,8 @@ class SlideshowApp(ctk.CTk):
             self.stop_auto_slideshow()
 
     def update_delay(self, value):
-        self.delay_ms = int(value)
-        self.delay_value_label.configure(text=f"{self.delay_ms} ms")
+        self.delay_ms = int(value) * 1000
+        self.delay_value_label.configure(text=f"{int(value)} s")
 
     def run_auto_slideshow(self):
         if self.is_slideshow_active and self.image_list:
@@ -126,23 +128,23 @@ class SlideshowApp(ctk.CTk):
         pass
 
     def load_config(self):
+        config_data = {"last_folder": "", "geometry": "1000x700"}
         if os.path.exists(CONFIG_FILE):
             try:
                 with open(CONFIG_FILE, "r") as f:
-                    data = json.load(f)
-                    return data.get("last_folder", "")
+                    config_data.update(json.load(f))
             except Exception as e:
                 print(f"Warning: Could not read config file: {e}")
-        return ""
+        return config_data
 
-    def save_config(self, path):
+    def save_config(self, path, geometry=""):
         try:
             with open(CONFIG_FILE, "w") as f:
-                json.dump({"last_folder": path}, f)
+                json.dump({"last_folder": path, "geometry": geometry}, f)
         except PermissionError:
             messagebox.showwarning("Permission Denied", 
-                                   f"Could not save the selected folder to {CONFIG_FILE}.\n"
-                                   "The application will continue to run, but won't remember this folder next time.")
+                                   f"Could not save settings to {CONFIG_FILE}.\n"
+                                   "The application will continue to run, but won't remember these settings next time.")
         except Exception as e:
             messagebox.showerror("Error", f"An unexpected error occurred while saving config: {e}")
 
@@ -150,7 +152,7 @@ class SlideshowApp(ctk.CTk):
         folder = filedialog.askdirectory()
         if folder:
             self.current_folder = folder
-            self.save_config(folder)
+            self.save_config(folder, self.geometry())
             self.folder_path_display.configure(text=folder)
             self.load_images_from_folder()
 
@@ -231,6 +233,10 @@ class SlideshowApp(ctk.CTk):
         self.bind("<Left>", lambda e: self.change_image(-1))
         self.bind("<Right>", lambda e: self.change_image(1))
         self.bind("<space>", lambda e: self.change_image(1))
+
+    def on_close(self):
+        self.save_config(self.current_folder, self.geometry())
+        self.destroy()
 
 if __name__ == "__main__":
     app = SlideshowApp()
