@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
 from PIL import Image
+from PIL.ExifTags import TAGS
 from customtkinter import CTkImage
 import json
 import os
@@ -73,6 +74,24 @@ class SlideshowApp(ctk.CTk):
 
         self.delay_value_label = ctk.CTkLabel(self.sidebar, text="30 s", font=ctk.CTkFont(size=12))
         self.delay_value_label.grid(row=10, column=0, padx=20, pady=(0, 10))
+
+        self.meta_label = ctk.CTkLabel(self.sidebar, text="Metadata:", font=ctk.CTkFont(size=14, weight="bold"))
+        self.meta_label.grid(row=11, column=0, padx=20, pady=(20, 5))
+
+        self.size_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
+        self.size_label.grid(row=12, column=0, padx=20, pady=2)
+
+        self.model_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
+        self.model_label.grid(row=13, column=0, padx=20, pady=2)
+
+        self.aperture_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
+        self.aperture_label.grid(row=14, column=0, padx=20, pady=2)
+
+        self.focal_length_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
+        self.focal_length_label.grid(row=15, column=0, padx=20, pady=2)
+
+        self.iso_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
+        self.iso_label.grid(row=16, column=0, padx=20, pady=2)
 
         # --- Main Content Area ---
         self.main_content = ctk.CTkFrame(self, corner_radius=10)
@@ -212,6 +231,27 @@ class SlideshowApp(ctk.CTk):
         
         self.image_label.configure(image=self.tk_img)
         
+        # Update Metadata Labels
+        if self.image_list:
+            img = self.image_list[self.counter]
+            try:
+                exif_data = img._getexif()
+                if exif_data:
+                    exif = {TAGS.get(k, k): str(v) for k, v in exif_data.items() if k in TAGS}
+                    self.size_label.configure(text=f"{img.width}x{img.height}")
+                    self.model_label.configure(text=exif.get("Model", "N/A"))
+                    self.aperture_label.configure(text=f"f/{exif.get('FNumber', 'N/A')}")
+                    self.focal_length_label.configure(text=f"{exif.get('FocalLength', 'N/A')} mm")
+                    self.iso_label.configure(text=f"ISO {exif.get('ISOSpeedRatings', 'N/A')}")
+                else:
+                    self.size_label.configure(text=f"{img.width}x{img.height}")
+                    self.model_label.configure(text="No EXIF")
+                    self.aperture_label.configure(text="-")
+                    self.focal_length_label.configure(text="-")
+                    self.iso_label.configure(text="-")
+            except Exception:
+                pass
+
         self.status_label.configure(
             text=f"Image {self.counter + 1} of {len(self.image_list)}"
         )
