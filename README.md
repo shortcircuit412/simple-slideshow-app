@@ -32,3 +32,4 @@ A modern, cross-platform desktop slideshow viewer built with Python and `customt
 
 ## Development
 Developed with the assistance of Bionic and Gemma 4 12B QAT (Source).
+<img width="1564" height="1020" alt="grafik" src="https://github.com/user-attachments/assets/5a06199e-f060-4e51-8ca0-e27093a0ca26" />
