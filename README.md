@@ -26,3 +26,6 @@ A modern, cross-platform desktop slideshow viewer built with Python and `customt
 - Python
 - [customtkinter](https://github.com/TomSchimansky/CustomTkinter)
 - [Pillow](https://github.com/ImageMagick/ImageMagick)
+
+## Development
+Developed with the assistance of Bionic and Gemma 4 12B QAT.
