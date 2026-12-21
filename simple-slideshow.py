@@ -1,7 +1,8 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
-from PIL import Image, ImageTk
+from PIL import Image
+from customtkinter import CTkImage
 import json
 import os
 
@@ -198,15 +199,15 @@ class SlideshowApp(ctk.CTk):
         # while maintaining aspect ratio
         scale = min(win_w / img_w, win_h / img_h)
         
-        # If the image is smaller than the window, scale it up. 
-        # If it's larger, scale it down.
+        # Calculate new size
         new_size = (max(1, int(img_w * scale)), max(1, int(img_h * scale)))
         
-        # Use resize instead of thumbnail to allow upscaling
-        img_copy = img.copy()
-        img_copy = img_copy.resize(new_size, Image.Resampling.LANCZOS)
+        # Resize using PIL
+        img_resized = img.resize(new_size, Image.Resampling.LANCZOS)
         
-        self.tk_img = ImageTk.PhotoImage(img_copy)
+        # Use CTkImage for proper HighDPI scaling
+        self.tk_img = CTkImage(light_image=img_resized, dark_image=img_resized, size=new_size)
+        
         self.image_label.configure(image=self.tk_img)
         
         self.status_label.configure(
