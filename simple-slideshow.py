@@ -182,15 +182,37 @@ class SlideshowApp(ctk.CTk):
             return
 
         valid_extensions = ('.png', '.jpg', '.jpeg', '.gif', '.bmp')
-        files = sorted([f for f in os.listdir(self.current_folder) if f.lower().endswith(valid_extensions)])
         
-        for file in files:
-            path = os.path.join(self.current_folder, file)
+        # List of folders to scan: the main folder and its immediate subfolders
+        folders_to_scan = [self.current_folder]
+        
+        # Add immediate subfolders
+        try:
+            for entry in os.scandir(self.current_folder):
+                if entry.is_dir():
+                    folders_to_scan.append(entry.path)
+        except Exception as e:
+            print(f"Error scanning subfolders: {e}")
+
+        # Collect all valid files from these folders
+        all_files = []
+        for folder in folders_to_scan:
+            try:
+                for entry in os.scandir(folder):
+                    if entry.is_file() and entry.name.lower().endswith(valid_extensions):
+                        all_files.append(entry.path)
+            except Exception as e:
+                print(f"Error scanning folder {folder}: {e}")
+
+        # Sort files by path to maintain a somewhat consistent order
+        all_files.sort()
+
+        for path in all_files:
             try:
                 img = Image.open(path)
                 self.image_list.append(img)
             except Exception as e:
-                print(f"Error loading {file}: {e}")
+                print(f"Error loading {path}: {e}")
 
         if self.image_list:
             self.counter = 0
