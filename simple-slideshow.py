@@ -27,14 +27,14 @@ class SlideshowApp(ctk.CTk):
         self.image_list = []
         self.counter = self.config.get("last_image_index", 0)
         self.is_slideshow_active = False
-        self.delay_ms = 3000
+        self.delay_ms = 10000
 
         # Layout Configuration
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
         # --- Sidebar (Settings) ---
-        self.sidebar = ctk.CTkFrame(self, width=280, corner_radius=0)
+        self.sidebar = ctk.CTkFrame(self, width=250, corner_radius=0)
         self.sidebar.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
         self.sidebar.grid_columnconfigure(0, weight=1)
         self.sidebar.grid_columnconfigure(1, weight=1)
@@ -47,7 +47,7 @@ class SlideshowApp(ctk.CTk):
         self.folder_label.grid(row=1, column=0, padx=20, pady=(10, 0), sticky="w")
 
         self.folder_path_display = ctk.CTkLabel(self.sidebar, text=self.current_folder if self.current_folder else "None", 
-                                                  font=ctk.CTkFont(size=11), wraplength=180, justify="left")
+                                                  font=ctk.CTkFont(size=11), wraplength=200, justify="left")
         self.folder_path_display.grid(row=2, column=0, columnspan=2, padx=20, pady=(0, 10), sticky="w")
 
         self.select_btn = ctk.CTkButton(self.sidebar, text="Select Folder", command=self.select_folder)
@@ -55,7 +55,7 @@ class SlideshowApp(ctk.CTk):
 
         # Controls Section
         self.info_label = ctk.CTkLabel(self.sidebar, text="Controls:", font=ctk.CTkFont(size=14, weight="bold"))
-        self.info_label.grid(row=4, column=0, columnspan=2, padx=20, pady=(20, 5), sticky="w")
+        self.info_label.grid(row=4, column=0, columnspan=2, padx=20, pady=(0, 5), sticky="w")
         
         self.controls_text = "Arrows: Prev/Next\nSpace: Next"
         self.controls_label = ctk.CTkLabel(self.sidebar, text=self.controls_text, font=ctk.CTkFont(size=12))
@@ -72,9 +72,9 @@ class SlideshowApp(ctk.CTk):
         self.delay_label.grid(row=8, column=0, padx=20, pady=(5, 0), sticky="w")
 
         self.delay_slider = ctk.CTkSlider(self.sidebar, from_=1, to=120, number_of_steps=120, command=self.update_delay)
-        self.delay_slider.grid(row=9, column=1, padx=10, pady=(5, 0), sticky="e")
+        self.delay_slider.grid(row=9, column=0,columnspan=2, padx=10, pady=(5, 0), sticky="e")
 
-        self.delay_value_label = ctk.CTkLabel(self.sidebar, text="30 s", font=ctk.CTkFont(size=12))
+        self.delay_value_label = ctk.CTkLabel(self.sidebar, text="10 s", font=ctk.CTkFont(size=12))
         self.delay_value_label.grid(row=10, column=1, padx=20, pady=(0, 20), sticky="e")
 
         # Metadata Section
@@ -85,16 +85,19 @@ class SlideshowApp(ctk.CTk):
         self.size_label.grid(row=12, column=0, padx=20, pady=2, sticky="w")
 
         self.model_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.model_label.grid(row=13, column=1, padx=20, pady=2, sticky="e")
+        self.model_label.grid(row=12, column=1, padx=20, pady=2, sticky="w")
 
         self.aperture_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.aperture_label.grid(row=14, column=0, padx=20, pady=2, sticky="w")
+        self.aperture_label.grid(row=13, column=1, padx=20, pady=2, sticky="w")
 
         self.focal_length_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.focal_length_label.grid(row=15, column=1, padx=20, pady=2, sticky="e")
+        self.focal_length_label.grid(row=13, column=0, padx=20, pady=2, sticky="w")
 
         self.iso_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.iso_label.grid(row=16, column=0, columnspan=2, padx=20, pady=(5, 20), sticky="w")
+        self.iso_label.grid(row=14, column=0, padx=20, pady=(5, 20), sticky="w")
+
+        self.file_info_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
+        self.file_info_label.grid(row=14, column=1, padx=20, pady=(5, 20), sticky="w")
 
         # --- Main Content Area ---
         self.main_content = ctk.CTkFrame(self, corner_radius=10)
@@ -145,12 +148,10 @@ class SlideshowApp(ctk.CTk):
             self.after(self.delay_ms, self.run_auto_slideshow)
 
     def stop_auto_slideshow(self):
-        # In tkinter, there isn't a direct way to "stop" an 'after' without keeping track of the ID
-        # However, if we just check self.is_slideshow_active in run_auto_slideshow, it works.
         pass
 
     def load_config(self):
-        config_data = {"last_folder": "", "geometry": "1000x700"}
+        config_data = {"last_folder": "", "geometry": "1000x700", "last_image_index": 0}
         if os.path.exists(CONFIG_FILE):
             try:
                 with open(CONFIG_FILE, "r") as f:
@@ -181,6 +182,7 @@ class SlideshowApp(ctk.CTk):
 
     def load_images_from_folder(self):
         self.image_list = []
+        self.image_paths = []
         if not self.current_folder or not os.path.exists(self.current_folder):
             self.status_label.configure(text="Please select a valid folder.")
             return
@@ -215,6 +217,7 @@ class SlideshowApp(ctk.CTk):
             try:
                 img = Image.open(path)
                 self.image_list.append(img)
+                self.image_paths.append(path)
             except Exception as e:
                 print(f"Error loading {path}: {e}")
 
@@ -238,6 +241,7 @@ class SlideshowApp(ctk.CTk):
             return
 
         img = self.image_list[self.counter]
+        path = self.image_paths[self.counter]
         
         # Get current dimensions of the image label
         win_w = self.image_label.winfo_width()
@@ -285,12 +289,16 @@ class SlideshowApp(ctk.CTk):
                     self.aperture_label.configure(text=f"f/{exif.get('FNumber', 'N/A')}")
                     self.focal_length_label.configure(text=f"{exif.get('FocalLength', 'N/A')} mm")
                     self.iso_label.configure(text=f"ISO {exif.get('ISOSpeedRatings', 'N/A')}")
+                    file_ext = os.path.splitext(path)[1].replace('.', '')
+                    file_size = os.path.getsize(path) / (1024 * 1024)
+                    self.file_info_label.configure(text=f"{file_ext} ({file_size:.1f} MB)")
                 else:
                     self.size_label.configure(text=f"{img.width}x{img.height}")
                     self.model_label.configure(text="No EXIF")
                     self.aperture_label.configure(text="-")
                     self.focal_length_label.configure(text="-")
                     self.iso_label.configure(text="-")
+                    self.file_info_label.configure(text="No Info")
             except Exception:
                 pass
 
