@@ -18,14 +18,14 @@ class SlideshowApp(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("Modern Slideshow Viewer")
-        config = self.load_config()
-        self.current_folder = config.get("last_folder", "")
-        self.geometry(config.get("geometry", "1000x700"))
+        self.title("Simple Slideshow Viewer")
+        self.config = self.load_config()
+        self.current_folder = self.config.get("last_folder", "")
+        self.geometry(self.config.get("geometry", "1000x700"))
 
         # State variables
         self.image_list = []
-        self.counter = config.get("last_image_index", 0)
+        self.counter = self.config.get("last_image_index", 0)
         self.is_slideshow_active = False
         self.delay_ms = 3000
 
@@ -171,6 +171,7 @@ class SlideshowApp(ctk.CTk):
         folder = filedialog.askdirectory()
         if folder:
             self.current_folder = folder
+            self.config["last_folder"] = folder
             self.save_config(folder, self.geometry())
             self.folder_path_display.configure(text=folder)
             self.load_images_from_folder()
@@ -215,7 +216,14 @@ class SlideshowApp(ctk.CTk):
                 print(f"Error loading {path}: {e}")
 
         if self.image_list:
-            self.counter = 0
+            # Check if we should resume from the last image
+            # We resume if the folder hasn't changed and the index is valid
+            saved_idx = self.config.get("last_image_index", 0)
+            if self.current_folder == self.config.get("last_folder", "") and 0 <= saved_idx < len(self.image_list):
+                self.counter = saved_idx
+            else:
+                self.counter = 0
+            
             self.display_image()
             if self.is_slideshow_active:
                 self.run_auto_slideshow()
