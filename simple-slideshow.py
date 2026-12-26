@@ -72,6 +72,7 @@ class SlideshowApp(ctk.CTk):
         self.delay_label.grid(row=8, column=0, padx=20, pady=(5, 0), sticky="w")
 
         self.delay_slider = ctk.CTkSlider(self.sidebar, from_=1, to=120, number_of_steps=120, command=self.update_delay)
+        self.delay_slider.set(10)
         self.delay_slider.grid(row=9, column=0,columnspan=2, padx=10, pady=(5, 0), sticky="e")
 
         self.delay_value_label = ctk.CTkLabel(self.sidebar, text="10 s", font=ctk.CTkFont(size=12))
