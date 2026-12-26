@@ -1,4 +1,3 @@
-import tkinter as tk
 from tkinter import filedialog, messagebox
 import customtkinter as ctk
 from PIL import Image
@@ -19,9 +18,9 @@ class SlideshowApp(ctk.CTk):
         super().__init__()
 
         self.title("Simple Slideshow Viewer")
-        self.config = self.load_config()
-        self.current_folder = self.config.get("last_folder", "")
-        self.geometry(self.config.get("geometry", "1000x700"))
+        config = self.load_config()
+        self.current_folder = config.get("last_folder", "")
+        self.geometry(config.get("geometry", "1000x700"))
 
         # State variables
         self.image_list = []
