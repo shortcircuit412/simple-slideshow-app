@@ -34,64 +34,67 @@ class SlideshowApp(ctk.CTk):
         self.grid_rowconfigure(0, weight=1)
 
         # --- Sidebar (Settings) ---
-        self.sidebar = ctk.CTkFrame(self, width=200, corner_radius=0)
+        self.sidebar = ctk.CTkFrame(self, width=280, corner_radius=0)
         self.sidebar.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
-        
-        self.logo_label = ctk.CTkLabel(self.sidebar, text="Settings", font=ctk.CTkFont(size=20, weight="bold"))
-        self.logo_label.grid(row=0, column=0, padx=20, pady=(20, 40))
+        self.sidebar.grid_columnconfigure(0, weight=1)
+        self.sidebar.grid_columnconfigure(1, weight=1)
 
-        self.folder_label = ctk.CTkLabel(self.sidebar, text="Folder:", font=ctk.CTkFont(size=14))
-        self.folder_label.grid(row=1, column=0, padx=20, pady=(10, 5))
+        self.logo_label = ctk.CTkLabel(self.sidebar, text="Settings", font=ctk.CTkFont(size=20, weight="bold"))
+        self.logo_label.grid(row=0, column=0, columnspan=2, padx=20, pady=(30, 30))
+
+        # Folder Section
+        self.folder_label = ctk.CTkLabel(self.sidebar, text="Folder:", font=ctk.CTkFont(size=13, weight="bold"))
+        self.folder_label.grid(row=1, column=0, padx=20, pady=(10, 0), sticky="w")
 
         self.folder_path_display = ctk.CTkLabel(self.sidebar, text=self.current_folder if self.current_folder else "None", 
-                                                  font=ctk.CTkFont(size=12), wraplength=150, justify="left")
-        self.folder_path_display.grid(row=2, column=0, padx=20, pady=(0, 10))
+                                                  font=ctk.CTkFont(size=11), wraplength=180, justify="left")
+        self.folder_path_display.grid(row=2, column=0, columnspan=2, padx=20, pady=(0, 10), sticky="w")
 
         self.select_btn = ctk.CTkButton(self.sidebar, text="Select Folder", command=self.select_folder)
-        self.select_btn.grid(row=3, column=0, padx=20, pady=20)
+        self.select_btn.grid(row=3, column=0, columnspan=2, padx=20, pady=(0, 20))
 
+        # Controls Section
         self.info_label = ctk.CTkLabel(self.sidebar, text="Controls:", font=ctk.CTkFont(size=14, weight="bold"))
-        self.info_label.grid(row=4, column=0, padx=20, pady=(30, 5))
+        self.info_label.grid(row=4, column=0, columnspan=2, padx=20, pady=(20, 5), sticky="w")
         
         self.controls_text = "Arrows: Prev/Next\nSpace: Next"
         self.controls_label = ctk.CTkLabel(self.sidebar, text=self.controls_text, font=ctk.CTkFont(size=12))
-        self.controls_label.grid(row=5, column=0, padx=20, pady=5)
+        self.controls_label.grid(row=5, column=0, columnspan=2, padx=20, pady=(0, 20), sticky="w")
 
-        # --- Slideshow Controls ---
+        # Slideshow Section
         self.slideshow_label = ctk.CTkLabel(self.sidebar, text="Slideshow:", font=ctk.CTkFont(size=14, weight="bold"))
-        self.slideshow_label.grid(row=6, column=0, padx=20, pady=(20, 5))
+        self.slideshow_label.grid(row=6, column=0, columnspan=2, padx=20, pady=(10, 5), sticky="w")
 
         self.slideshow_switch = ctk.CTkSwitch(self.sidebar, text="Auto Play", command=self.toggle_slideshow)
-        self.slideshow_switch.grid(row=7, column=0, padx=20, pady=5)
-        # The switch is off by default, so no need for .set()
+        self.slideshow_switch.grid(row=7, column=0, columnspan=2, padx=20, pady=(0, 20), sticky="w")
 
-        self.delay_label = ctk.CTkLabel(self.sidebar, text="Interval (s):", font=ctk.CTkFont(size=14))
-        self.delay_label.grid(row=8, column=0, padx=20, pady=(10, 0))
+        self.delay_label = ctk.CTkLabel(self.sidebar, text="Interval (s):", font=ctk.CTkFont(size=13))
+        self.delay_label.grid(row=8, column=0, padx=20, pady=(5, 0), sticky="w")
 
         self.delay_slider = ctk.CTkSlider(self.sidebar, from_=1, to=120, number_of_steps=120, command=self.update_delay)
-        self.delay_slider.set(30)
-        self.delay_slider.grid(row=9, column=0, padx=20, pady=10)
+        self.delay_slider.grid(row=9, column=1, padx=10, pady=(5, 0), sticky="e")
 
         self.delay_value_label = ctk.CTkLabel(self.sidebar, text="30 s", font=ctk.CTkFont(size=12))
-        self.delay_value_label.grid(row=10, column=0, padx=20, pady=(0, 10))
+        self.delay_value_label.grid(row=10, column=1, padx=20, pady=(0, 20), sticky="e")
 
+        # Metadata Section
         self.meta_label = ctk.CTkLabel(self.sidebar, text="Metadata:", font=ctk.CTkFont(size=14, weight="bold"))
-        self.meta_label.grid(row=11, column=0, padx=20, pady=(20, 5))
+        self.meta_label.grid(row=11, column=0, columnspan=2, padx=20, pady=(20, 5), sticky="w")
 
         self.size_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.size_label.grid(row=12, column=0, padx=20, pady=2)
+        self.size_label.grid(row=12, column=0, padx=20, pady=2, sticky="w")
 
         self.model_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.model_label.grid(row=13, column=0, padx=20, pady=2)
+        self.model_label.grid(row=13, column=1, padx=20, pady=2, sticky="e")
 
         self.aperture_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.aperture_label.grid(row=14, column=0, padx=20, pady=2)
+        self.aperture_label.grid(row=14, column=0, padx=20, pady=2, sticky="w")
 
         self.focal_length_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.focal_length_label.grid(row=15, column=0, padx=20, pady=2)
+        self.focal_length_label.grid(row=15, column=1, padx=20, pady=2, sticky="e")
 
         self.iso_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.iso_label.grid(row=16, column=0, padx=20, pady=2)
+        self.iso_label.grid(row=16, column=0, columnspan=2, padx=20, pady=(5, 20), sticky="w")
 
         # --- Main Content Area ---
         self.main_content = ctk.CTkFrame(self, corner_radius=10)
