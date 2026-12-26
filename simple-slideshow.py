@@ -25,7 +25,7 @@ class SlideshowApp(ctk.CTk):
 
         # State variables
         self.image_list = []
-        self.counter = 0
+        self.counter = config.get("last_image_index", 0)
         self.is_slideshow_active = False
         self.delay_ms = 3000
 
@@ -156,10 +156,10 @@ class SlideshowApp(ctk.CTk):
                 print(f"Warning: Could not read config file: {e}")
         return config_data
 
-    def save_config(self, path, geometry=""):
+    def save_config(self, path, geometry="", last_image_index=0):
         try:
             with open(CONFIG_FILE, "w") as f:
-                json.dump({"last_folder": path, "geometry": geometry}, f)
+                json.dump({"last_folder": path, "geometry": geometry, "last_image_index": last_image_index}, f)
         except PermissionError:
             messagebox.showwarning("Permission Denied", 
                                    f"Could not save settings to {CONFIG_FILE}.\n"
@@ -306,7 +306,7 @@ class SlideshowApp(ctk.CTk):
         self.bind("<space>", lambda e: self.change_image(1))
 
     def on_close(self):
-        self.save_config(self.current_folder, self.geometry())
+        self.save_config(self.current_folder, self.geometry(), self.counter)
         self.destroy()
 
 if __name__ == "__main__":
