@@ -28,6 +28,7 @@ class SlideshowApp(ctk.CTk):
         self.counter = self.config.get("last_image_index", 0)
         self.is_slideshow_active = False
         self.delay_ms = 10000
+        self.folder_loaded_in_session = False
 
         # Layout Configuration
         self.grid_columnconfigure(1, weight=1)
@@ -51,54 +52,59 @@ class SlideshowApp(ctk.CTk):
         self.folder_path_display.grid(row=2, column=0, columnspan=2, padx=20, pady=(0, 10), sticky="w")
 
         self.select_btn = ctk.CTkButton(self.sidebar, text="Select Folder", command=self.select_folder)
-        self.select_btn.grid(row=3, column=0, columnspan=2, padx=20, pady=(0, 20))
+        self.select_btn.grid(row=3, column=0, padx=10, pady=(0, 10), sticky="w")
+        self.update_btn = ctk.CTkButton(self.sidebar, text="Update", command=lambda: self.load_images_from_folder(force_load_from_config=False))
+        self.update_btn.grid(row=3, column=1, padx=10, pady=(0, 10), sticky="e")
+        
+        self.open_btn = ctk.CTkButton(self.sidebar, text="Open Folder", command=self.open_folder_in_explorer)
+        self.open_btn.grid(row=4, column=0, padx=10, pady=(0, 10))
 
         # Controls Section
         self.info_label = ctk.CTkLabel(self.sidebar, text="Controls:", font=ctk.CTkFont(size=14, weight="bold"))
-        self.info_label.grid(row=4, column=0, columnspan=2, padx=20, pady=(0, 5), sticky="w")
+        self.info_label.grid(row=5, column=0, columnspan=2, padx=20, pady=(0, 5), sticky="w")
         
         self.controls_text = "Arrows: Prev/Next\nSpace: Next"
         self.controls_label = ctk.CTkLabel(self.sidebar, text=self.controls_text, font=ctk.CTkFont(size=12))
-        self.controls_label.grid(row=5, column=0, columnspan=2, padx=20, pady=(0, 20), sticky="w")
+        self.controls_label.grid(row=6, column=0, columnspan=2, padx=20, pady=(0, 20), sticky="w")
 
         # Slideshow Section
         self.slideshow_label = ctk.CTkLabel(self.sidebar, text="Slideshow:", font=ctk.CTkFont(size=14, weight="bold"))
-        self.slideshow_label.grid(row=6, column=0, columnspan=2, padx=20, pady=(10, 5), sticky="w")
+        self.slideshow_label.grid(row=7, column=0, columnspan=2, padx=20, pady=(10, 5), sticky="w")
 
         self.slideshow_switch = ctk.CTkSwitch(self.sidebar, text="Auto Play", command=self.toggle_slideshow)
-        self.slideshow_switch.grid(row=7, column=0, columnspan=2, padx=20, pady=(0, 20), sticky="w")
+        self.slideshow_switch.grid(row=8, column=0, columnspan=2, padx=20, pady=(0, 20), sticky="w")
 
         self.delay_label = ctk.CTkLabel(self.sidebar, text="Interval (s):", font=ctk.CTkFont(size=13))
-        self.delay_label.grid(row=8, column=0, padx=20, pady=(5, 0), sticky="w")
+        self.delay_label.grid(row=9, column=0, padx=20, pady=(5, 0), sticky="w")
 
         self.delay_slider = ctk.CTkSlider(self.sidebar, from_=1, to=120, number_of_steps=120, command=self.update_delay)
         self.delay_slider.set(10)
-        self.delay_slider.grid(row=9, column=0,columnspan=2, padx=10, pady=(5, 0), sticky="e")
+        self.delay_slider.grid(row=10, column=0,columnspan=2, padx=10, pady=(5, 0), sticky="e")
 
         self.delay_value_label = ctk.CTkLabel(self.sidebar, text="10 s", font=ctk.CTkFont(size=12))
-        self.delay_value_label.grid(row=10, column=1, padx=20, pady=(0, 20), sticky="e")
+        self.delay_value_label.grid(row=11, column=1, padx=20, pady=(0, 20), sticky="e")
 
         # Metadata Section
         self.meta_label = ctk.CTkLabel(self.sidebar, text="Metadata:", font=ctk.CTkFont(size=14, weight="bold"))
-        self.meta_label.grid(row=11, column=0, columnspan=2, padx=20, pady=(20, 5), sticky="w")
+        self.meta_label.grid(row=12, column=0, columnspan=2, padx=20, pady=(20, 5), sticky="w")
 
         self.size_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.size_label.grid(row=12, column=0, padx=20, pady=2, sticky="w")
+        self.size_label.grid(row=13, column=0, padx=20, pady=2, sticky="w")
 
         self.model_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.model_label.grid(row=12, column=1, padx=20, pady=2, sticky="w")
+        self.model_label.grid(row=13, column=1, padx=20, pady=2, sticky="w")
 
         self.aperture_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.aperture_label.grid(row=13, column=1, padx=20, pady=2, sticky="w")
+        self.aperture_label.grid(row=14, column=1, padx=20, pady=2, sticky="w")
 
         self.focal_length_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.focal_length_label.grid(row=13, column=0, padx=20, pady=2, sticky="w")
+        self.focal_length_label.grid(row=14, column=0, padx=20, pady=2, sticky="w")
 
         self.iso_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.iso_label.grid(row=14, column=0, padx=20, pady=(5, 20), sticky="w")
+        self.iso_label.grid(row=15, column=0, padx=20, pady=(5, 20), sticky="w")
 
         self.file_info_label = ctk.CTkLabel(self.sidebar, text="-", font=ctk.CTkFont(size=12))
-        self.file_info_label.grid(row=14, column=1, padx=20, pady=(5, 20), sticky="w")
+        self.file_info_label.grid(row=15, column=1, padx=20, pady=(5, 20), sticky="w")
 
         # --- Main Content Area ---
         self.main_content = ctk.CTkFrame(self, corner_radius=10)
@@ -181,7 +187,11 @@ class SlideshowApp(ctk.CTk):
             self.folder_path_display.configure(text=folder)
             self.load_images_from_folder()
 
-    def load_images_from_folder(self):
+    def open_folder_in_explorer(self):
+        if self.current_folder and os.path.exists(self.current_folder):
+            os.startfile(os.path.abspath(self.current_folder))
+
+    def load_images_from_folder(self, force_load_from_config=True):
         self.image_list = []
         self.image_paths = []
         if not self.current_folder or not os.path.exists(self.current_folder):
@@ -223,17 +233,36 @@ class SlideshowApp(ctk.CTk):
                 print(f"Error loading {path}: {e}")
 
         if self.image_list:
-            # Check if we should resume from the last image
-            # We resume if the folder hasn't changed and the index is valid
-            saved_idx = self.config.get("last_image_index", 0)
-            if self.current_folder == self.config.get("last_folder", "") and 0 <= saved_idx < len(self.image_list):
-                self.counter = saved_idx
+            if self.current_folder == self.config.get("last_folder", ""):
+                if not self.folder_loaded_in_session:
+                    # New open or first load of this folder: load from config
+                    saved_idx = self.config.get("last_image_index", 0)
+                    if 0 <= saved_idx < len(self.image_list):
+                        self.counter = saved_idx
+                    else:
+                        self.counter = 0
+                else:
+                    # Already loaded this folder in this session: keep current counter
+                    if self.counter >= len(self.image_list):
+                        self.counter = max(0, len(self.image_list) - 1)
+                    elif self.counter < 0:
+                        self.counter = 0
+                self.folder_loaded_in_session = True
             else:
-                self.counter = 0
+                # Different folder: load from config
+                saved_idx = self.config.get("last_image_index", 0)
+                if 0 <= saved_idx < len(self.image_list):
+                    self.counter = saved_idx
+                else:
+                    self.counter = 0
+                self.folder_loaded_in_session = True
             
             self.display_image()
             if self.is_slideshow_active:
                 self.run_auto_slideshow()
+            
+            self.config["last_image_index"] = self.counter
+            self.save_config(self.current_folder, self.geometry(), self.counter)
         else:
             self.status_label.configure(text="No images found in this folder.")
 
